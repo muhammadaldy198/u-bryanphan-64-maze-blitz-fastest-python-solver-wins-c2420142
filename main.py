@@ -38,6 +38,7 @@ def degree2_mask(mask, W2):
     return m & mask
 
 def solve_one(data, pos):
+    # ponytail: avail-xor bitset BFS; whole-block translate+int build (one C pass, no per-row loop)
     nl = data.index(b"\n", pos); sp = data.index(b" ", pos, nl)
     R = int(data[pos:sp]); C = int(data[sp + 1:nl]); pos = nl + 1
     W2 = C + 1; rawlen = R * W2
@@ -47,7 +48,7 @@ def solve_one(data, pos):
     L = len(s_ascii)
     si = raw.find(b"S"); ei = raw.find(b"E")
     sbit = 1 << (L - 1 - si); ebit = 1 << (L - 1 - ei)
-    big = R * C >= 4000 and mask.bit_count() * 20 <= 11 * R * C
+    big = R * C >= 4000 and mask.bit_count() * 20 <= 11 * R * C  # density gate: corridor switch only pays on sparse grids
     deg2 = degree2_mask(mask, W2) if big else 0
     front = sbit; avail = mask ^ sbit; d = 0; ans = -1; streak = 0
     while front:
